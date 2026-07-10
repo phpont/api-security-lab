@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VendorBridge Catalog</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">VB</span>
+      <div>
+        <h1>VendorBridge Catalog</h1>
+        <p>Consulta de produtos para equipes de compras</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="panel">
+      <form id="search-form" class="search-row">
+        <label for="search-input">Buscar por nome ou SKU</label>
+        <div class="search-controls">
+          <input id="search-input" name="search" type="search" placeholder="Ex.: USB-C, HUB-USBC-7P" autocomplete="off">
+          <button type="submit">Buscar</button>
+        </div>
+      </form>
+      <p id="status" class="status" role="status"></p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SKU</th>
+              <th>Nome</th>
+              <th>Fornecedor</th>
+              <th>Estoque</th>
+              <th>Preço</th>
+            </tr>
+          </thead>
+          <tbody id="product-rows">
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>VendorBridge Catalog</span>
+    <span id="app-version">versão —</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
