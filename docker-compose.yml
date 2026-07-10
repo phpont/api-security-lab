@@ -1,0 +1,91 @@
+services:
+  vendorbridge-api:
+    build:
+      context: .
+      dockerfile: services/api/Dockerfile
+    container_name: vendorbridge-api
+    ports:
+      - "127.0.0.1:8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-vendorbridge}:${POSTGRES_PASSWORD:-vendorbridge_local}@postgres:5432/${POSTGRES_DB:-vendorbridge}
+      APP_ENV: ${APP_ENV:-local}
+      APP_VERSION: ${APP_VERSION:-0.1.0}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      supplier-registry:
+        condition: service_started
+      public-feed:
+        condition: service_started
+    networks:
+      - edge
+      - backplane
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+      start_period: 15s
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: vendorbridge-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-vendorbridge}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vendorbridge_local}
+      POSTGRES_DB: ${POSTGRES_DB:-vendorbridge}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backplane
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-vendorbridge} -d ${POSTGRES_DB:-vendorbridge}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  public-feed:
+    image: nginx:1.27-alpine
+    container_name: vendorbridge-public-feed
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./services/public-feed/catalog.json:/usr/share/nginx/html/catalog.json:ro
+      - ./services/public-feed/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - edge
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/catalog.json"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+    restart: unless-stopped
+
+  supplier-registry:
+    build:
+      context: .
+      dockerfile: services/supplier-registry/Dockerfile
+    container_name: vendorbridge-supplier-registry
+    expose:
+      - "9000"
+    networks:
+      - backplane
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 8
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+
+networks:
+  edge:
+  backplane:
+    internal: true
