@@ -1,0 +1,31 @@
+{
+  "source_name": "Atlas Suprimentos",
+  "currency": "BRL",
+  "updated_at": "2026-07-10T12:00:00Z",
+  "metadata": {
+    "region": "south",
+    "channel": "partner-feed"
+  },
+  "items": [
+    {
+      "sku": "HUB-USBC-7P",
+      "name": "Hub USB-C 7 portas",
+      "price": 219.9
+    },
+    {
+      "sku": "CAB-USBC-2M",
+      "name": "Cabo USB-C trançado 2 m",
+      "price": 79.9
+    },
+    {
+      "sku": "PSU-USBC-65",
+      "name": "Fonte USB-C 65 W",
+      "price": 189.0
+    },
+    {
+      "sku": "ADP-DP-HDMI",
+      "name": "Adaptador DisplayPort para HDMI",
+      "price": 89.9
+    }
+  ]
+}
